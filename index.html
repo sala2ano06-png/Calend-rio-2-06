@@ -39,6 +39,90 @@
             width: 100%;
         }
 
+        /* ------------------------------------------------------------------
+           SISTEMA DE NOTIFICAÇÕES (ESTILO iOS PUSH NOTIFICATION)
+           ------------------------------------------------------------------ */
+        .notif-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 30px);
+            max-width: 400px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none; /* Permite clicar nas coisas atrás se a notif não estiver lá */
+        }
+
+        .notif-box {
+            background: rgba(30, 30, 30, 0.75);
+            backdrop-filter: blur(35px);
+            -webkit-backdrop-filter: blur(35px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 16px 20px;
+            color: var(--text-main);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            transform: translateY(-150%) scale(0.95);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: auto; /* Permite clicar para fechar */
+            cursor: pointer;
+        }
+
+        .notif-box.show {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .notif-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .notif-header-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .notif-icon {
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notif-icon svg {
+            width: 13px;
+            height: 13px;
+            color: white;
+        }
+
+        .notif-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        .notif-desc {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.3;
+            letter-spacing: -0.2px;
+        }
+
         /* Animações de entrada ao carregar a página */
         @keyframes fadeSlideUpBlur {
             from { opacity: 0; transform: translateY(35px); filter: blur(12px); }
@@ -224,9 +308,7 @@
             background: var(--accent);
         }
 
-        /* ------------------------------------------------------------------
-           LISTA DE PROGRAMAÇÕES - AGORA COM BRILHO BRANCO PULSANTE
-           ------------------------------------------------------------------ */
+        /* Lista de Programações */
         .events-header {
             font-size: 18px;
             font-weight: 600;
@@ -236,16 +318,9 @@
             padding-bottom: 10px;
         }
 
-        /* Animação do Brilho Branco no Cartão */
         @keyframes cardGlowWhite {
-            0% {
-                box-shadow: 0 0 5px rgba(255, 255, 255, 0.05);
-                border-color: rgba(255, 255, 255, 0.1);
-            }
-            100% {
-                box-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
-                border-color: rgba(255, 255, 255, 0.6);
-            }
+            0% { box-shadow: 0 0 5px rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); }
+            100% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.35); border-color: rgba(255, 255, 255, 0.6); }
         }
 
         .event-item {
@@ -257,7 +332,6 @@
             flex-direction: column;
             border: 1px solid var(--border-color);
             transition: transform 0.2s;
-            /* Aplica o brilho branco que pulsa infinitamente */
             animation: cardGlowWhite 1.5s infinite alternate ease-in-out;
         }
 
@@ -283,9 +357,7 @@
             padding: 20px 0;
         }
 
-        /* ------------------------------------------------------------------
-           ANIMAÇÕES DE ROLAGEM VERTICAL COM BLUR PARA O NOME DO MÊS
-           ------------------------------------------------------------------ */
+        /* Animações Mês Rolagem Vertical */
         @keyframes monthOutUp {
             from { transform: translateY(0); opacity: 1; filter: blur(0); }
             to { transform: translateY(-25px); opacity: 0; filter: blur(6px); }
@@ -309,9 +381,7 @@
         .month-out-down { animation: monthOutDown 0.25s forwards; }
         .month-in-down { animation: monthInDown 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-        /* ------------------------------------------------------------------
-           SISTEMA DE DESLIZE COM BLUR PARA OS DIAS
-           ------------------------------------------------------------------ */
+        /* Deslize dos Dias */
         #daysContainer {
             transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
             opacity: 1;
@@ -336,9 +406,11 @@
 </head>
 <body>
 
+    <!-- Contêiner onde as notificações vão aparecer -->
+    <div id="notifContainer" class="notif-container"></div>
+
     <div class="app-container">
         
-        <!-- Barra Superior -->
         <div class="top-bar">
             <h1>2° 06</h1>
             <div class="nav-actions">
@@ -355,7 +427,6 @@
             </div>
         </div>
 
-        <!-- Cartão Calendário -->
         <div class="card" id="calendarCard">
             <div class="calendar-header">
                 <h2 id="monthYear"></h2>
@@ -370,7 +441,6 @@
             </div>
         </div>
 
-        <!-- Cartão Programação -->
         <div class="card">
             <h3 class="events-header" id="selectedDateTitle">Programação</h3>
             <div id="eventsList">
@@ -381,7 +451,7 @@
 
     <script>
         // ---------------------------------------------------------
-        // AQUI ESTÃO AS PROGRAMAÇÕES DA SUA SALA
+        // PROGRAMAÇÕES DA SALA
         // ---------------------------------------------------------
         const programacoes = {
             "2026-06-22": [
@@ -406,7 +476,6 @@
         const daysContainer = document.getElementById("daysContainer");
         const eventsList = document.getElementById("eventsList");
         const selectedDateTitle = document.getElementById("selectedDateTitle");
-        const calendarCard = document.getElementById("calendarCard");
 
         function renderizarCalendario() {
             const ano = dataAtual.getFullYear();
@@ -540,29 +609,134 @@
             }
         }
 
+        // ---------------------------------------------------------
+        // LÓGICA DAS NOTIFICAÇÕES INTELIGENTES
+        // ---------------------------------------------------------
+        function verificarNotificacoes() {
+            const hoje = new Date();
+            const hojeStr = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+            
+            let tituloHoje = "";
+            let descHoje = "";
+            
+            // Verifica o dia atual
+            if (programacoes[hojeStr]) {
+                tituloHoje = "Eventos de Hoje";
+                const eventosTexto = programacoes[hojeStr].map(e => e.titulo).join(" e ");
+                descHoje = `Você tem: ${eventosTexto}.`;
+            } else {
+                tituloHoje = "Hoje";
+                descHoje = "Nenhuma programação para hoje. Dia livre para adiantar atividades.";
+            }
+            
+            // Faz uma busca procurando qual é a próxima atividade futura
+            let proximaDataStr = null;
+            let proximaDataObj = null;
+            let dataTemporaria = new Date(hoje);
+            dataTemporaria.setDate(dataTemporaria.getDate() + 1); // Começa a procurar a partir de amanhã
+            
+            for (let i = 0; i < 30; i++) { // Procura nos próximos 30 dias
+                let tempStr = `${dataTemporaria.getFullYear()}-${String(dataTemporaria.getMonth() + 1).padStart(2, '0')}-${String(dataTemporaria.getDate()).padStart(2, '0')}`;
+                if (programacoes[tempStr]) {
+                    proximaDataStr = tempStr;
+                    proximaDataObj = new Date(dataTemporaria);
+                    break;
+                }
+                dataTemporaria.setDate(dataTemporaria.getDate() + 1);
+            }
+            
+            let tituloProximo = "";
+            let descProximo = "";
+
+            if (proximaDataStr) {
+                const opcoesFormato = { day: 'numeric', month: 'long' };
+                const dataFormatada = proximaDataObj.toLocaleDateString('pt-BR', opcoesFormato);
+                const eventosFuturos = programacoes[proximaDataStr].map(e => e.titulo).join(", ");
+                tituloProximo = "Próximas Atividades";
+                descProximo = `Dia ${dataFormatada} você tem: ${eventosFuturos}.`;
+            }
+
+            // Exibe as notificações com pequenos intervalos de atraso
+            setTimeout(() => criarNotificacao(tituloHoje, descHoje), 1000); // 1 segundo após abrir o site
+            
+            if (tituloProximo) {
+                setTimeout(() => criarNotificacao(tituloProximo, descProximo), 1500); // Entra logo depois da primeira
+            }
+        }
+
+        function criarNotificacao(titulo, descricao) {
+            const container = document.getElementById("notifContainer");
+            const box = document.createElement("div");
+            box.classList.add("notif-box");
+            
+            // Ícone limpo vetorizado estilo App de Calendário da Apple (Sem Emojis)
+            box.innerHTML = `
+                <div class="notif-header">
+                    <div class="notif-header-left">
+                        <div class="notif-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                        </div>
+                        <span>2° 06 Avisos</span>
+                    </div>
+                    <span>Agora</span>
+                </div>
+                <div class="notif-content">
+                    <div class="notif-title">${titulo}</div>
+                    <div class="notif-desc">${descricao}</div>
+                </div>
+            `;
+            
+            container.appendChild(box);
+            
+            // Dispara a animação de deslizar e borrar de cima para baixo
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    box.classList.add("show");
+                });
+            });
+
+            // Some automaticamente após 7 segundos
+            setTimeout(() => {
+                if (box.parentNode) {
+                    box.classList.remove("show");
+                    setTimeout(() => box.remove(), 600);
+                }
+            }, 7000);
+            
+            // Permite clicar na notificação para dispensá-la imediatamente
+            box.addEventListener("click", () => {
+                box.classList.remove("show");
+                setTimeout(() => box.remove(), 600);
+            });
+        }
+
+        // Lógica Swipe para celular
         let touchstartX = 0;
         let touchendX = 0;
 
-        calendarCard.addEventListener('touchstart', e => {
+        document.getElementById('calendarCard').addEventListener('touchstart', e => {
             touchstartX = e.changedTouches[0].screenX;
         });
 
-        calendarCard.addEventListener('touchend', e => {
+        document.getElementById('calendarCard').addEventListener('touchend', e => {
             touchendX = e.changedTouches[0].screenX;
             lidarComSwipe();
         });
 
         function lidarComSwipe() {
             const limite = 40;
-            if (touchendX < touchstartX - limite) {
-                mudarMes(1);
-            }
-            if (touchendX > touchstartX + limite) {
-                mudarMes(-1);
-            }
+            if (touchendX < touchstartX - limite) { mudarMes(1); }
+            if (touchendX > touchstartX + limite) { mudarMes(-1); }
         }
 
+        // Inicializa o app
         renderizarCalendario();
+        verificarNotificacoes(); // Chama o sistema de notificações
         
         const hojeAno = dataSelecionada.getFullYear();
         const hojeMes = String(dataSelecionada.getMonth() + 1).padStart(2, '0');
