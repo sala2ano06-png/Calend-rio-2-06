@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2° 06 Calendário</title>
+    <style>
+        /* Estilo Apple DARK MODE */
+        :root {
+            --bg-color: #000000;
+            --card-bg: rgba(28, 28, 30, 0.85);
+            --text-main: #ffffff;
+            --text-muted: #98989d;
+            --accent: #0a84ff;
+            --weekend: #ff453a; 
+            --border-color: rgba(255, 255, 255, 0.1);
+            --item-bg: #2c2c2e;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden; 
+        }
+
+        .app-container {
+            max-width: 420px;
+            width: 100%;
+        }
+
+        /* Animações de entrada ao carregar a página */
+        @keyframes fadeSlideUpBlur {
+            from { opacity: 0; transform: translateY(35px); filter: blur(12px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .top-bar { animation: fadeSlideUpBlur 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .card:nth-of-type(1) { animation: fadeSlideUpBlur 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+        .card:nth-of-type(2) { animation: fadeSlideUpBlur 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+
+        /* Barra do Topo */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 4px;
+        }
+
+        /* TÍTULO BRILHANDO */
+        h1 {
+            font-size: 30px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+            animation: textGlow 2.5s infinite alternate;
+        }
+
+        @keyframes textGlow {
+            0% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.2), 0 0 20px rgba(10, 132, 255, 0.1); }
+            100% { text-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 25px rgba(10, 132, 255, 0.6); }
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        button.nav-btn {
+            background: rgba(44, 44, 46, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        button.nav-btn:hover {
+            background: rgba(58, 58, 60, 0.8);
+        }
+
+        button.nav-btn:active {
+            transform: scale(0.85);
+        }
+
+        /* Cartões Gerais */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+            transform: translateZ(0); 
+        }
+
+        /* Cabeçalho do Mês no Calendário */
+        .calendar-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            overflow: hidden; 
+        }
+
+        /* Texto do Mês */
+        h2 {
+            font-size: 34px;
+            font-weight: 800;
+            margin: 0;
+            text-transform: capitalize;
+            letter-spacing: -1px;
+            display: inline-block;
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        /* Grid do Calendário */
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .weekdays span:nth-child(1),
+        .weekdays span:nth-child(7) {
+            color: var(--weekend);
+            opacity: 0.8;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 17px;
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            color: var(--text-main);
+        }
+
+        .day.weekend {
+            color: var(--weekend);
+        }
+
+        .day:hover:not(.empty) {
+            background: var(--item-bg);
+            transform: scale(1.05);
+        }
+
+        .day:active:not(.empty) {
+            transform: scale(0.9);
+        }
+
+        .day.active {
+            background: var(--accent);
+            color: white; 
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(10, 132, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        .day.empty {
+            visibility: hidden;
+        }
+
+        /* BARRINHA DE EVENTOS */
+        .bar {
+            width: 14px; 
+            height: 3px; 
+            background: var(--text-muted);
+            border-radius: 2px;
+            position: absolute;
+            bottom: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .day.weekend .bar {
+            background: rgba(255, 69, 58, 0.5);
+        }
+
+        .day.active .bar {
+            background: white;
+            bottom: 5px;
+        }
+
+        .day.has-event {
+            font-weight: 600;
+        }
+
+        .day.has-event:not(.active) .bar {
+            background: var(--accent);
+        }
+
+        /* ------------------------------------------------------------------
+           LISTA DE PROGRAMAÇÕES - AGORA COM BRILHO BRANCO PULSANTE
+           ------------------------------------------------------------------ */
+        .events-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            margin-top: 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        /* Animação do Brilho Branco no Cartão */
+        @keyframes cardGlowWhite {
+            0% {
+                box-shadow: 0 0 5px rgba(255, 255, 255, 0.05);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+            100% {
+                box-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+                border-color: rgba(255, 255, 255, 0.6);
+            }
+        }
+
+        .event-item {
+            background: var(--item-bg);
+            padding: 14px 18px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+            /* Aplica o brilho branco que pulsa infinitamente */
+            animation: cardGlowWhite 1.5s infinite alternate ease-in-out;
+        }
+
+        .event-item:active {
+            transform: scale(0.96);
+        }
+
+        .event-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .event-time {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .no-events {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 15px;
+            padding: 20px 0;
+        }
+
+        /* ------------------------------------------------------------------
+           ANIMAÇÕES DE ROLAGEM VERTICAL COM BLUR PARA O NOME DO MÊS
+           ------------------------------------------------------------------ */
+        @keyframes monthOutUp {
+            from { transform: translateY(0); opacity: 1; filter: blur(0); }
+            to { transform: translateY(-25px); opacity: 0; filter: blur(6px); }
+        }
+        @keyframes monthInUp {
+            from { transform: translateY(25px); opacity: 0; filter: blur(6px); }
+            to { transform: translateY(0); opacity: 1; filter: blur(0); }
+        }
+
+        @keyframes monthOutDown {
+            from { transform: translateY(0); opacity: 1; filter: blur(0); }
+            to { transform: translateY(25px); opacity: 0; filter: blur(6px); }
+        }
+        @keyframes monthInDown {
+            from { transform: translateY(-25px); opacity: 0; filter: blur(6px); }
+            to { transform: translateY(0); opacity: 1; filter: blur(0); }
+        }
+
+        .month-out-up { animation: monthOutUp 0.25s forwards; }
+        .month-in-up { animation: monthInUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .month-out-down { animation: monthOutDown 0.25s forwards; }
+        .month-in-down { animation: monthInDown 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        /* ------------------------------------------------------------------
+           SISTEMA DE DESLIZE COM BLUR PARA OS DIAS
+           ------------------------------------------------------------------ */
+        #daysContainer {
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 1;
+            transform: translateX(0);
+            filter: blur(0);
+        }
+
+        .fade-out-left { opacity: 0 !important; transform: translateX(-30px) !important; filter: blur(4px) !important; }
+        .fade-out-right { opacity: 0 !important; transform: translateX(30px) !important; filter: blur(4px) !important; }
+
+        .pre-fade-in-right { transition: none !important; opacity: 0 !important; transform: translateX(30px) !important; filter: blur(4px) !important; }
+        .pre-fade-in-left { transition: none !important; opacity: 0 !important; transform: translateX(-30px) !important; filter: blur(4px) !important; }
+
+        @keyframes slideUpEventsBlur {
+            from { opacity: 0; transform: translateY(15px); filter: blur(5px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        .anim-events {
+            animation: slideUpEventsBlur 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Barra Superior -->
+        <div class="top-bar">
+            <h1>2° 06</h1>
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="mudarMes(-1)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <button class="nav-btn" onclick="mudarMes(1)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Cartão Calendário -->
+        <div class="card" id="calendarCard">
+            <div class="calendar-header">
+                <h2 id="monthYear"></h2>
+            </div>
+            
+            <div class="weekdays">
+                <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+            </div>
+            
+            <div class="days" id="daysContainer">
+                <!-- Javascript carrega os dias -->
+            </div>
+        </div>
+
+        <!-- Cartão Programação -->
+        <div class="card">
+            <h3 class="events-header" id="selectedDateTitle">Programação</h3>
+            <div id="eventsList">
+                <!-- Javascript carrega a programação -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------------------------------------------------------
+        // AQUI ESTÃO AS PROGRAMAÇÕES DA SUA SALA
+        // ---------------------------------------------------------
+        const programacoes = {
+            "2026-06-22": [
+                { titulo: "Entregar atividade de Português", horario: "Dia todo" },
+                { titulo: "Entregar atividade de Sociologia", horario: "Dia todo" }
+            ],
+            "2026-06-23": [
+                { titulo: "Visita parque ambiental", horario: "Horário de aula" }
+            ],
+            "2026-06-24": [
+                { titulo: "Entregar atividade de Artes", horario: "Dia todo" }
+            ],
+            "2026-06-29": [
+                { titulo: "Férias", horario: "O dia inteiro" }
+            ]
+        };
+
+        let dataAtual = new Date();
+        let dataSelecionada = new Date();
+
+        const monthYearText = document.getElementById("monthYear");
+        const daysContainer = document.getElementById("daysContainer");
+        const eventsList = document.getElementById("eventsList");
+        const selectedDateTitle = document.getElementById("selectedDateTitle");
+        const calendarCard = document.getElementById("calendarCard");
+
+        function renderizarCalendario() {
+            const ano = dataAtual.getFullYear();
+            const mes = dataAtual.getMonth();
+
+            const opcoes = { month: 'long' };
+            monthYearText.innerText = dataAtual.toLocaleDateString('pt-BR', opcoes);
+
+            daysContainer.innerHTML = "";
+            
+            const primeiroDia = new Date(ano, mes, 1).getDay();
+            const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+
+            for (let i = 0; i < primeiroDia; i++) {
+                const divVazia = document.createElement("div");
+                divVazia.classList.add("day", "empty");
+                daysContainer.appendChild(divVazia);
+            }
+
+            for (let dia = 1; dia <= diasNoMes; dia++) {
+                const divDia = document.createElement("div");
+                divDia.classList.add("day");
+                divDia.innerText = dia;
+
+                const mesFormatado = String(mes + 1).padStart(2, '0');
+                const diaFormatado = String(dia).padStart(2, '0');
+                const dataString = `${ano}-${mesFormatado}-${diaFormatado}`;
+
+                const diaDaSemana = new Date(ano, mes, dia).getDay();
+                if (diaDaSemana === 0 || diaDaSemana === 6) {
+                    divDia.classList.add("weekend");
+                }
+
+                if (programacoes[dataString]) {
+                    divDia.classList.add("has-event");
+                    const bar = document.createElement("div");
+                    bar.classList.add("bar");
+                    divDia.appendChild(bar);
+                }
+
+                if (dia === dataSelecionada.getDate() && mes === dataSelecionada.getMonth() && ano === dataSelecionada.getFullYear()) {
+                    divDia.classList.add("active");
+                }
+
+                divDia.addEventListener("click", () => {
+                    dataSelecionada = new Date(ano, mes, dia);
+                    renderizarCalendario();
+                    mostrarProgramacao(dataString, dataSelecionada);
+                });
+
+                daysContainer.appendChild(divDia);
+            }
+        }
+
+        let isAnimating = false;
+
+        function mudarMes(direcao) {
+            if (isAnimating) return; 
+            isAnimating = true;
+
+            const isNext = direcao === 1;
+
+            monthYearText.classList.add(isNext ? "month-out-up" : "month-out-down");
+            
+            if (isNext) {
+                daysContainer.classList.add("fade-out-left"); 
+            } else {
+                daysContainer.classList.add("fade-out-right"); 
+            }
+
+            setTimeout(() => {
+                dataAtual.setMonth(dataAtual.getMonth() + direcao);
+                renderizarCalendario(); 
+
+                daysContainer.classList.remove("fade-out-left", "fade-out-right");
+                if (isNext) {
+                    daysContainer.classList.add("pre-fade-in-right"); 
+                } else {
+                    daysContainer.classList.add("pre-fade-in-left"); 
+                }
+
+                void daysContainer.offsetWidth;
+
+                monthYearText.classList.remove("month-out-up", "month-out-down");
+                monthYearText.classList.add(isNext ? "month-in-up" : "month-in-down");
+
+                daysContainer.classList.remove("pre-fade-in-right", "pre-fade-in-left");
+                
+                setTimeout(() => { 
+                    isAnimating = false; 
+                    monthYearText.classList.remove("month-in-up", "month-in-down");
+                }, 350);
+            }, 250);
+        }
+
+        function mostrarProgramacao(dataString, dataObj) {
+            const opcoes = { weekday: 'long', day: 'numeric', month: 'long' };
+            let titulo = dataObj.toLocaleDateString('pt-BR', opcoes);
+            selectedDateTitle.innerText = titulo.charAt(0).toUpperCase() + titulo.slice(1);
+
+            eventsList.innerHTML = "";
+
+            eventsList.classList.remove("anim-events");
+            void eventsList.offsetWidth; 
+            eventsList.classList.add("anim-events");
+
+            const eventosDoDia = programacoes[dataString];
+
+            if (eventosDoDia && eventosDoDia.length > 0) {
+                eventosDoDia.forEach(evento => {
+                    const item = document.createElement("div");
+                    item.classList.add("event-item");
+                    
+                    const tituloEl = document.createElement("div");
+                    tituloEl.classList.add("event-title");
+                    tituloEl.innerText = evento.titulo;
+
+                    const horarioEl = document.createElement("div");
+                    horarioEl.classList.add("event-time");
+                    horarioEl.innerText = evento.horario;
+
+                    item.appendChild(tituloEl);
+                    item.appendChild(horarioEl);
+                    eventsList.appendChild(item);
+                });
+            } else {
+                const semEventos = document.createElement("div");
+                semEventos.classList.add("no-events");
+                semEventos.innerText = "Nenhuma programação para este dia.";
+                eventsList.appendChild(semEventos);
+            }
+        }
+
+        let touchstartX = 0;
+        let touchendX = 0;
+
+        calendarCard.addEventListener('touchstart', e => {
+            touchstartX = e.changedTouches[0].screenX;
+        });
+
+        calendarCard.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            lidarComSwipe();
+        });
+
+        function lidarComSwipe() {
+            const limite = 40;
+            if (touchendX < touchstartX - limite) {
+                mudarMes(1);
+            }
+            if (touchendX > touchstartX + limite) {
+                mudarMes(-1);
+            }
+        }
+
+        renderizarCalendario();
+        
+        const hojeAno = dataSelecionada.getFullYear();
+        const hojeMes = String(dataSelecionada.getMonth() + 1).padStart(2, '0');
+        const hojeDia = String(dataSelecionada.getDate()).padStart(2, '0');
+        mostrarProgramacao(`${hojeAno}-${hojeMes}-${hojeDia}`, dataSelecionada);
+
+    </script>
+</body>
+</html>
